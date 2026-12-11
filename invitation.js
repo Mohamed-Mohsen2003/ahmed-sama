@@ -1,11 +1,10 @@
 'use strict';
 
 // Audio settings
-const AUDIO_SOURCE = 'assets/invitation-v17.m4a';
+const AUDIO_SOURCE = 'assets/invitation-trimmed.m4a';
 const AUDIO_START_SECONDS = 0;
-const AUDIO_TRIM_SECONDS = 2;
-const audioEnd = () => Number.isFinite(audio.duration) ? Math.max(0, audio.duration - AUDIO_TRIM_SECONDS) : 60.7;
-const DURATION = 62.7;
+const audioEnd = () => Number.isFinite(audio.duration) ? audio.duration : 60.675;
+const DURATION = 72;
 
 const stage = document.getElementById('invitation');
 const openButton = document.getElementById('open');
@@ -123,7 +122,7 @@ function buildTimeline() {
       { opacity:0, transform:'translateY(65cqh) scale(.35)', clipPath:'inset(0 0 100% 0)' },
       { opacity:1, transform:'translateY(12cqh) scale(.72)', clipPath:'inset(0 0 0 0)', offset:.55 },
       { opacity:1, transform:'translateY(0) scale(1)', clipPath:'inset(0 0 0 0)' }
-    ],53,3.2);
+    ],53,6);
   } else {
     revealScene('.invite-closing', 47, DURATION, true);
   }
@@ -190,7 +189,7 @@ function updateScene() {
   });
 }
 
-// Stop playback two seconds before the end of the original audio.
+// The audio asset itself is trimmed; play through its natural end.
 function stopAudioAtEnd() {
   if (audio.currentTime >= audioEnd() && !audio.paused) {
     audio.pause();
