@@ -65,3 +65,15 @@
 #invitation .invite-event-row .invite-event-time{font-size:4.8cqw;line-height:1.65;margin-top:1%}
 #invitation .invite-venue p{font-size:4.7cqw;line-height:1.65}
 #invitation .invite-venue p:first-child{font-size:5.7cqw}
+
+/* Ornamental monogram and simplified invitation layout */
+#invitation .invite-monogram{height:78%;width:64%;display:grid;place-items:center}
+.invite-monogram svg{width:100%;height:100%;overflow:visible;color:#a98251}
+#invitation .invite-family{top:25%;width:82%}
+#invitation .invite-family>p{font-size:6.2cqw;line-height:1.8}
+#invitation .invite-family h1.invite-couple-names{margin-top:8%;font-size:14cqw}
+.invite-controls{direction:ltr}.invite-controls button,.invite-open span{font-family:Georgia,serif}
+.invite-open span{left:15%;width:70%;font-size:3.8cqw;direction:ltr}
+#invitation .invite-finale{top:4%;width:90%;height:90%;z-index:5;display:grid;place-items:center}
+.invite-card-rise{width:100%;height:100%;display:grid;place-items:center;opacity:0;transform-origin:center bottom;}
+.invite-card-rise img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px;filter:drop-shadow(0 8px 18px #49301b55)}

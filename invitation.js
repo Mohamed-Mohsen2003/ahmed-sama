@@ -3,13 +3,19 @@
 // Audio settings
 const AUDIO_SOURCE = 'assets/invitation-v17.m4a';
 const AUDIO_START_SECONDS = 0;
-const AUDIO_END_SECONDS = 61.7;
+const AUDIO_TRIM_SECONDS = 2;
+const audioEnd = () => Number.isFinite(audio.duration) ? Math.max(0, audio.duration - AUDIO_TRIM_SECONDS) : 60.7;
 const DURATION = 62.7;
 
 const stage = document.getElementById('invitation');
 const openButton = document.getElementById('open');
 const controls = document.querySelector('.invite-controls');
-const pauseButton = document.getElementById('pause');
+const finalCard = document.getElementById('final-card');
+const finale = document.querySelector('.invite-finale');
+let finaleReady = false;
+function enableFinale(){ if(finalCard.naturalWidth){finaleReady=true;finale.hidden=false;} }
+finalCard.addEventListener('load',enableFinale);
+if(finalCard.complete) enableFinale();
 const soundButton = document.getElementById('sound');
 const audio = document.getElementById('music');
 const scenes = [...document.querySelectorAll('.invite-scene')];
@@ -110,7 +116,17 @@ function buildTimeline() {
   revealScene('.invite-story', 17.5, 28);
   revealScene('.invite-family', 28, 38);
   revealScene('.invite-details', 38, 47);
-  revealScene('.invite-closing', 47, DURATION, true);
+  if (finaleReady) {
+    revealScene('.invite-closing', 47, 53);
+    revealScene('.invite-finale', 53, DURATION, true);
+    animate('.invite-card-rise', [
+      { opacity:0, transform:'translateY(65cqh) scale(.35)', clipPath:'inset(0 0 100% 0)' },
+      { opacity:1, transform:'translateY(12cqh) scale(.72)', clipPath:'inset(0 0 0 0)', offset:.55 },
+      { opacity:1, transform:'translateY(0) scale(1)', clipPath:'inset(0 0 0 0)' }
+    ],53,3.2);
+  } else {
+    revealScene('.invite-closing', 47, DURATION, true);
+  }
 
   [...document.querySelectorAll('.invite-leaves i')].forEach((leaf, i) => {
     leaf.style.left = (7 + (i * 23) % 86) + '%';
@@ -160,7 +176,7 @@ function buildTimeline() {
 function updateScene() {
   const current = scenes.find(el =>
     elapsed >= Number(el.dataset.from) &&
-    elapsed < Number(el.dataset.to)
+    elapsed < (el.classList.contains('invite-closing') && !finaleReady ? DURATION + 1 : Number(el.dataset.to)) && !el.hidden
   );
 
   const key = current?.className || '';
@@ -174,9 +190,9 @@ function updateScene() {
   });
 }
 
-// Stop the audio before its final second.
+// Stop playback two seconds before the end of the original audio.
 function stopAudioAtEnd() {
-  if (audio.currentTime >= AUDIO_END_SECONDS && !audio.paused) {
+  if (audio.currentTime >= audioEnd() && !audio.paused) {
     audio.pause();
   }
 }
@@ -195,7 +211,7 @@ function finish() {
 
   updateScene();
   stage.dataset.phase = 'finished';
-  pauseButton.hidden = true;
+  audio.pause();
 }
 
 function tick(now) {
@@ -215,7 +231,7 @@ function tick(now) {
 }
 
 function playAudio() {
-  if (!AUDIO_SOURCE || audio.currentTime >= AUDIO_END_SECONDS) {
+  if (!AUDIO_SOURCE || audio.currentTime >= audioEnd()) {
     return;
   }
 
@@ -249,10 +265,7 @@ function start() {
   stage.dataset.phase = 'playing';
   openButton.hidden = true;
   controls.hidden = false;
-  pauseButton.hidden = false;
-
-  pauseButton.textContent = 'Pause';
-  pauseButton.setAttribute('aria-label', 'Pause the invitation');
+  audio.pause();
 
   if (reducedMotion) {
     finish();
@@ -275,41 +288,12 @@ function start() {
 openButton.addEventListener('click', start);
 document.getElementById('replay').addEventListener('click', start);
 
-pauseButton.addEventListener('click', () => {
-  if (running) {
-    elapsed = Math.min(
-      DURATION,
-      (performance.now() - started) / 1000
-    );
-
-    running = false;
-    cancelAnimationFrame(frame);
-
-    animations.forEach(a => a.pause());
-    audio.pause();
-
-    pauseButton.textContent = 'Resume';
-    pauseButton.setAttribute('aria-label', 'Resume the invitation');
-  } else if (elapsed < DURATION) {
-    running = true;
-    started = performance.now() - elapsed * 1000;
-
-    resumeAnimations();
-    playAudio();
-
-    pauseButton.textContent = 'Pause';
-    pauseButton.setAttribute('aria-label', 'Pause the invitation');
-
-    frame = requestAnimationFrame(tick);
-  }
-});
-
 if (AUDIO_SOURCE) {
   audio.src = AUDIO_SOURCE;
   soundButton.hidden = false;
 
   soundButton.addEventListener('click', () => {
-    if (audio.paused && running && audio.currentTime < AUDIO_END_SECONDS) {
+    if (audio.paused && running && audio.currentTime < audioEnd()) {
       audio.muted = false;
       playAudio();
     } else {
@@ -323,7 +307,5 @@ if (AUDIO_SOURCE) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && running) {
-    pauseButton.click();
-  }
+  if(document.hidden && running){ audio.pause(); } else if(running){playAudio();}
 });
