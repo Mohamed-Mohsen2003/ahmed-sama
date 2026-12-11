@@ -9,12 +9,7 @@ const DURATION = 72;
 const stage = document.getElementById('invitation');
 const openButton = document.getElementById('open');
 const controls = document.querySelector('.invite-controls');
-const finalCard = document.getElementById('final-card');
-const finale = document.querySelector('.invite-finale');
-let finaleReady = false;
-function enableFinale(){ if(finalCard.naturalWidth){finaleReady=true;finale.hidden=false;} }
-finalCard.addEventListener('load',enableFinale);
-if(finalCard.complete) enableFinale();
+
 const soundButton = document.getElementById('sound');
 const audio = document.getElementById('music');
 const scenes = [...document.querySelectorAll('.invite-scene')];
@@ -115,17 +110,7 @@ function buildTimeline() {
   revealScene('.invite-story', 17.5, 28);
   revealScene('.invite-family', 28, 38);
   revealScene('.invite-details', 38, 47);
-  if (finaleReady) {
-    revealScene('.invite-closing', 47, 53);
-    revealScene('.invite-finale', 53, DURATION, true);
-    animate('.invite-card-rise', [
-      { opacity:0, transform:'translateY(65cqh) scale(.35)', clipPath:'inset(0 0 100% 0)' },
-      { opacity:1, transform:'translateY(12cqh) scale(.72)', clipPath:'inset(0 0 0 0)', offset:.55 },
-      { opacity:1, transform:'translateY(0) scale(1)', clipPath:'inset(0 0 0 0)' }
-    ],53,6);
-  } else {
-    revealScene('.invite-closing', 47, DURATION, true);
-  }
+  revealScene('.invite-closing', 47, DURATION, true);
 
   [...document.querySelectorAll('.invite-leaves i')].forEach((leaf, i) => {
     leaf.style.left = (7 + (i * 23) % 86) + '%';
@@ -175,7 +160,7 @@ function buildTimeline() {
 function updateScene() {
   const current = scenes.find(el =>
     elapsed >= Number(el.dataset.from) &&
-    elapsed < (el.classList.contains('invite-closing') && !finaleReady ? DURATION + 1 : Number(el.dataset.to)) && !el.hidden
+    elapsed < Number(el.dataset.to) && !el.hidden
   );
 
   const key = current?.className || '';
